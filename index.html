@@ -285,6 +285,11 @@
       .addr-btn:hover{border-color:var(--yellow)}
       .addr-btn.span{grid-column:1 / -1;background:var(--ink);color:var(--bg);border-color:var(--ink)}
       .addr-btn.span:hover{opacity:.92}
+      .addr-btn.share-loc{grid-column:1 / -1;background:var(--red);color:#fff;border-color:var(--red);font-size:1.02rem;font-weight:800;padding:14px 12px;border-radius:13px}
+      .addr-btn.share-loc:hover{border-color:var(--red-dark);opacity:.95}
+      .addr-btn.share-loc.done{background:var(--green);border-color:var(--green);color:#fff}
+      .optional-note{font-size:.85rem;color:var(--ink2);background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin:12px 0 4px;line-height:1.45}
+      .optional-note strong{color:var(--ink)}
       .addr-btn:disabled{opacity:.65;cursor:wait}
       .addr-status{font-size:.88rem;color:var(--ink);margin:8px 0 2px;line-height:1.45;background:var(--surface2);border:1.5px solid var(--line);border-radius:11px;padding:10px 12px}
       .addr-status.st-ok{color:var(--green);font-weight:600;border-color:var(--green)}
@@ -456,7 +461,7 @@
         </div>
 
         <h2 class="disp" style="font-size:1.5rem;margin:22px 0 8px">Preguntas rápidas</h2>
-        <details><summary>¿Cómo pido?</summary><p>Agrega lo que quieras con el botón “Agregar”, revisa tu pedido, deja tu nombre y cómo lo recibes, y confirma. Al confirmar recibes tu folio aquí mismo en la página.</p></details>
+        <details><summary>¿Cómo pido?</summary><p>Agrega lo que quieras con el botón “Agregar”, revisa tu pedido, elige cómo lo recibes y confirma. Tu nombre es opcional. Si es a domicilio, puedes tocar “Compartir mi ubicación” y listo — tu pedido lleva tu ubicación de Google Maps, sin escribir tu dirección; la dirección escrita también es opcional. Al confirmar recibes tu folio aquí mismo en la página.</p></details>
         <details><summary>¿Cómo pago?</summary><p>Pagas al recibir o al recoger, directo en el local: efectivo, tarjeta o transferencia. Aquí no se cobra nada por adelantado.</p></details>
         <details><summary>¿El envío a domicilio cuesta?</summary><p>Si pides a domicilio, te confirmamos el costo de envío antes de preparar tu orden.</p></details>
       </section>
@@ -628,37 +633,35 @@
         function showStatus(){ if(status && status.scrollIntoView){ try{ status.scrollIntoView({block:"nearest"}); }catch(e){} } }
         input.addEventListener("input", function(){
           if(input.getAttribute("data-lat")){
-            input.removeAttribute("data-lat"); input.removeAttribute("data-lon");
-            if(locLink){ locLink.style.display = "none"; locLink.removeAttribute("href"); locLink.textContent = ""; }
-            setStatus("Editaste tu domicilio a mano y se quitó la ubicación capturada. Si quieres compartirla, vuelve a tocar «Usar mi ubicación actual».");
+            setStatus("Ubicación lista ✓ — y tu dirección escrita también irá en el pedido.", "ok");
           }
         });
         if(locateBtn) locateBtn.addEventListener("click", function(){
           var done = false, watchdog = null;
-          function fail(msg){ done = true; if(watchdog) clearTimeout(watchdog); locateBtn.disabled = false; setStatus(msg, "err"); showStatus(); }
-          if(!navigator.geolocation){ fail("Este navegador no permite compartir tu ubicación. Escribe tu domicilio arriba: calle, número, colonia y referencias."); return; }
-          if(window.isSecureContext === false){ fail("La ubicación solo funciona con conexión segura (https). Escribe tu domicilio arriba: calle, número, colonia y referencias."); return; }
-          locateBtn.disabled = true;
+          function fail(msg){ done = true; if(watchdog) clearTimeout(watchdog); locateBtn.disabled = false; locateBtn.textContent = "📍 Compartir mi ubicación"; locateBtn.classList.remove("done"); setStatus("Sin ubicación compartida — la tienda te la pedirá por WhatsApp. " + msg, "err"); showStatus(); }
+          if(!navigator.geolocation){ fail("Este navegador no permite compartirla. Puedes confirmar tu pedido igual."); return; }
+          if(window.isSecureContext === false){ fail("La ubicación solo funciona con conexión segura (https). Puedes confirmar tu pedido igual."); return; }
+          locateBtn.disabled = true; locateBtn.textContent = "Buscando tu ubicación…";
           setStatus("Buscando tu ubicación… Si tu teléfono te pide permiso, toca «Permitir».", "busy");
           if(input.scrollIntoView){ try{ input.scrollIntoView({block:"center"}); }catch(e){} }
           watchdog = setTimeout(function(){
-            if(!done) fail("Tu teléfono no respondió la ubicación. Si abriste esta página dentro de otra app (WhatsApp, Facebook o Instagram), ábrela en tu navegador con el botón amarillo de arriba y vuelve a intentarlo; o escribe tu domicilio arriba.");
+            if(!done) fail("Tu teléfono no respondió la ubicación. Si abriste esta página dentro de otra app (WhatsApp, Facebook o Instagram), ábrela en tu navegador con el botón amarillo de arriba y vuelve a intentarlo; o confirma tu pedido igual.");
           }, 16000);
           function onPos(pos){
             if(done) return; done = true; if(watchdog) clearTimeout(watchdog);
             var lat = pos.coords.latitude.toFixed(6), lon = pos.coords.longitude.toFixed(6);
             input.setAttribute("data-lat", lat); input.setAttribute("data-lon", lon);
             var url = locationMapsUrl(lat, lon);
-            if(locLink){ locLink.href = url; locLink.style.display = "inline-flex"; locLink.textContent = "📍 Mi ubicación en Google Maps: " + lat + ", " + lon; }
-            setStatus("¡Ubicación capturada! Tu pedido llevará este enlace de Google Maps: " + url + " — y arriba puedes agregar tu número de casa o una referencia si falta.", "ok");
-            locateBtn.disabled = false; showStatus();
+            if(locLink){ locLink.href = url; locLink.style.display = "inline-flex"; locLink.textContent = "📍 Mi ubicación: " + lat + ", " + lon; }
+            setStatus("Ubicación lista ✓ — tu pedido llevará tu ubicación de Google Maps: " + url + " No necesitas escribir tu dirección; solo si quieres, agrega abajo tu número de casa o una referencia.", "ok");
+            locateBtn.disabled = false; locateBtn.textContent = "Ubicación lista ✓"; locateBtn.classList.add("done"); showStatus();
           }
           function onErr(err){
             if(done) return;
             var msg;
-            if(err && err.code === 1){ msg = "La ubicación está bloqueada para esta página, por eso no apareció el aviso de permiso. Para activarla: abre el menú de tu navegador (el candado o ⋮ junto a la dirección) → Permisos / Ajustes del sitio → Ubicación → Permitir, y vuelve a tocar el botón. Si abriste la página dentro de otra app (WhatsApp, Facebook), ábrela en tu navegador con el botón amarillo de arriba. O escribe tu domicilio arriba."; }
-            else if(err && err.code === 3){ msg = "Tu teléfono tardó demasiado en dar tu ubicación. Inténtalo otra vez con la ubicación (GPS) activada, o escribe tu domicilio arriba."; }
-            else { msg = "No se pudo determinar tu ubicación (ubicación apagada o sin señal). Activa la ubicación de tu teléfono e inténtalo otra vez, o escribe tu domicilio arriba."; }
+            if(err && err.code === 1){ msg = "La ubicación está bloqueada para esta página. Para activarla: abre el menú de tu navegador (el candado o ⋮ junto a la dirección) → Permisos / Ajustes del sitio → Ubicación → Permitir, y vuelve a tocar el botón. Si abriste la página dentro de otra app (WhatsApp, Facebook), ábrela en tu navegador con el botón amarillo de arriba. O confirma tu pedido igual."; }
+            else if(err && err.code === 3){ msg = "Tu teléfono tardó demasiado en dar tu ubicación. Inténtalo otra vez con la ubicación (GPS) activada, o confirma tu pedido igual."; }
+            else { msg = "No se pudo determinar tu ubicación (ubicación apagada o sin señal). Activa la ubicación de tu teléfono e inténtalo otra vez, o confirma tu pedido igual."; }
             fail(msg);
           }
           function ask(){ try{ navigator.geolocation.getCurrentPosition(onPos, onErr, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }); }catch(e){ onErr(null); } }
@@ -674,14 +677,14 @@
           var c = capturedCoords(input);
           if(c){ window.open(locationMapsUrl(c.lat, c.lon), "_blank", "noopener"); return; }
           var val = input.value.trim();
-          if(val.length < 4){ setStatus("Primero escribe tu domicilio (calle, número y colonia) o captura tu ubicación actual para verlo en Google Maps.", "err"); input.focus(); return; }
+          if(val.length < 4){ setStatus("Sin ubicación compartida — la tienda te la pedirá por WhatsApp. Para verla en Google Maps, primero comparte tu ubicación o escribe tu dirección (opcional).", "err"); return; }
           window.open(mapsSearchUrl(routeDestFor(input, val)), "_blank", "noopener");
         });
         if(routeBtn) routeBtn.addEventListener("click", function(){
           var val = input.value.trim();
-          if(val.length < 4 && !capturedCoords(input)){ setStatus("Primero escribe tu domicilio o captura tu ubicación actual para trazar la ruta.", "err"); input.focus(); return; }
+          if(val.length < 4 && !capturedCoords(input)){ setStatus("Sin ubicación compartida — la tienda te la pedirá por WhatsApp. Para trazar la ruta, primero comparte tu ubicación o escribe tu dirección (opcional).", "err"); return; }
           var dest = routeDestFor(input, val);
-          if(!dest){ setStatus("Falta tu domicilio para trazar la ruta desde Suc. Metates.", "err"); return; }
+          if(!dest){ setStatus("Sin ubicación compartida — la tienda te la pedirá por WhatsApp.", "err"); return; }
           setStatus("Abriendo la ruta: Pollo Jhon Suc. Metates → tu domicilio.", "ok");
           window.open(mapsRouteUrl(dest), "_blank", "noopener");
         });
@@ -705,18 +708,20 @@
           + '<button type="button" id="segRecoger" class="'+(mode==="recoger"?"on":"")+'" aria-pressed="'+(mode==="recoger")+'">Recoger en el local</button>'
           + '<button type="button" id="segDom" class="'+(mode==="domicilio"?"on":"")+'" aria-pressed="'+(mode==="domicilio")+'">A domicilio</button></div>';
         html += '<div class="tot grand"><span>Total</span><span>'+money(subtotal())+'</span></div>';
-        html += '<p class="note">'+(mode==="recoger" ? "Lo recoges en Suc. Metates (Camino a los Metates 112) o Centro Miñón #58 — indícalo en notas. Pagas al recoger." : "El local te confirma el costo de envío antes de prepararlo.")+'</p>';
-        html += '<div class="fld"><label for="fNombre">Tu nombre *</label><input id="fNombre" type="text" autocomplete="name" placeholder="Ej. María López" /></div>';
-        html += '<div class="fld"><label for="fTel">Tu teléfono (para avisarte)</label><input id="fTel" type="tel" autocomplete="tel" placeholder="311 000 0000" /></div>';
+        html += '<p class="note">'+(mode==="recoger" ? "Lo recoges en Suc. Metates (Camino a los Metates 112) o Centro Miñón #58 — indícalo en notas. Pagas al recoger." : "El local te confirma el costo de envío y tus datos de entrega por WhatsApp antes de prepararlo. Puedes confirmar sin compartir ubicación: te la pedirán en el chat.")+'</p>';
+        html += '<p class="optional-note"><strong>Compartir tus datos es opcional.</strong> Puedes confirmar tu pedido sin nombre, sin dirección escrita y sin compartir tu ubicación. Si compartes tu ubicación o escribes tu nombre, solo se usan para entregar tu pedido; si no, la tienda te los pedirá por WhatsApp.</p>';
+        html += '<div class="fld"><label for="fNombre">Tu nombre (opcional)</label><input id="fNombre" type="text" autocomplete="name" placeholder="Si quieres, ej. María López" /></div>';
+        html += '<div class="fld"><label for="fTel">Tu teléfono (opcional, para avisarte)</label><input id="fTel" type="tel" autocomplete="tel" placeholder="311 000 0000" /></div>';
         if(mode==="domicilio"){
-          html += '<div class="fld"><label for="fDir">Domicilio de entrega * — calle, número, colonia y referencias</label>'
-            + '<textarea id="fDir" autocomplete="street-address" rows="2" placeholder="Ej. calle, número, colonia y una referencia (junto a…, frente a…)" aria-describedby="addrStatus"></textarea>'
-            + '<p class="addr-status" id="addrStatus" role="status" aria-live="polite">Escribe tu domicilio completo a mano, o toca «Usar mi ubicación actual»: tu teléfono te pedirá permiso de ubicación — toca «Permitir» y tu pedido llevará tu ubicación de Google Maps.</p>'
+          html += '<div class="fld"><span style="display:block;font-size:.83rem;font-weight:700;margin-bottom:4px">¿Dónde te lo llevamos?</span>'
+            + '<div class="addr-actions" style="margin-top:0"><button type="button" class="addr-btn share-loc" id="addrLocateBtn">📍 Compartir mi ubicación</button></div>'
+            + '<p class="addr-status" id="addrStatus" role="status" aria-live="polite">Toca «Compartir mi ubicación» y listo: tu teléfono te pedirá permiso — toca «Permitir» — y tu pedido llevará tu ubicación de Google Maps. Es opcional: si no la compartes, la tienda te la pedirá por WhatsApp.</p>'
             + '<a class="addr-btn" id="addrLocLink" target="_blank" rel="noopener" style="display:none;margin-top:8px"></a>'
+            + '<label for="fDir" style="margin-top:10px">Dirección (opcional, si quieres escribirla)</label>'
+            + '<textarea id="fDir" autocomplete="street-address" rows="2" placeholder="Calle, número, colonia y una referencia — solo si quieres escribirla" aria-describedby="addrStatus"></textarea>'
             + '<div class="addr-actions">'
-            + '<button type="button" class="addr-btn" id="addrLocateBtn">📍 Usar mi ubicación actual</button>'
             + '<button type="button" class="addr-btn" id="addrMapsBtn">🗺 Ver en Google Maps</button>'
-            + '<button type="button" class="addr-btn span" id="addrRouteBtn">🧭 Ver ruta desde Suc. Metates</button>'
+            + '<button type="button" class="addr-btn" id="addrRouteBtn">🧭 Ver ruta desde Suc. Metates</button>'
             + '</div>'
             + '</div>';
         }
@@ -724,7 +729,7 @@
         html += '<div class="fld"><label for="fNotas">Notas para la cocina</label><textarea id="fNotas" placeholder="Ej. las alitas bien doradas, la salsa aparte…"></textarea></div>';
         html += '<div class="err" id="formErr"></div>';
         html += '<button class="btn btn-red confirm-btn" id="confirmBtn">Confirmar pedido · '+money(subtotal())+'</button>';
-        html += '<p class="note">Al confirmar recibes tu folio de pedido.</p>';
+        html += '<p class="note">Al confirmar recibes tu folio de pedido. No necesitas llenar nombre, dirección ni ubicación para confirmar.</p>';
         cartBody.innerHTML = html;
         Array.prototype.forEach.call(cartBody.querySelectorAll("[data-cinc]"), function(b){
           b.addEventListener("click", function(){ changeQty(b.getAttribute("data-cinc"), 1); });
@@ -752,28 +757,28 @@
         var dirMapsLink = dirLocLink || (dirDest ? mapsSearchUrl(dirDest) : "");
         var dirRouteLink = dirDest ? mapsRouteUrl(dirDest) : "";
         var err = document.getElementById("formErr");
-        if(nombre.length < 2){ err.style.display="block"; err.textContent="Falta tu nombre para ponerle nombre al pedido."; return; }
-        if(mode==="domicilio" && dir.length < 6 && !dirCoords){ err.style.display="block"; err.textContent="Falta tu domicilio: escribe calle, número y colonia, o toca «Usar mi ubicación actual»."; return; }
-        err.style.display="none";
+        /* Nombre, dirección escrita y ubicación son opcionales: el pedido
+           se confirma igual sin ellos y la tienda confirma datos por WhatsApp. */
+        if(err) err.style.display="none";
         var folio = "PJ-" + Math.floor(1000 + Math.random()*9000);
         var list = cartList(), total = subtotal();
         var lines = list.map(function(e){ return e.qty + " × " + e.item.name + " — " + money(e.item.price*e.qty); });
         var msg = "Hola Pollo Jhon, hice mi pedido en su página.\n\nFolio: " + folio + "\n"
           + lines.join("\n")
           + "\nTotal: " + money(total)
-          + "\nEntrega: " + (mode==="recoger" ? "Recoger en el local" : "A domicilio" + (dir ? " — " + dir : ""))
-          + (dirLocLink ? "\nMi ubicación en Google Maps: " + dirLocLink : (dirMapsLink ? "\nDomicilio en Google Maps: " + dirMapsLink : ""))
-          + (dirRouteLink ? "\nRuta desde Pollo Jhon Suc. Metates hasta mi domicilio: " + dirRouteLink : "")
+          + "\nEntrega: " + (mode==="recoger" ? "Recoger en el local" : "A domicilio" + (dir ? " — " + dir : (dirLocLink ? " — ubicación compartida en Google Maps" : " — me piden mis datos de entrega en este chat, por favor")))
+          + (dirLocLink ? "\nMi ubicación: " + dirLocLink : (dirMapsLink ? "\nDomicilio en Google Maps: " + dirMapsLink : ""))
+          + (dirRouteLink && dirLocLink ? "\nRuta desde Pollo Jhon Suc. Metates hasta mi domicilio: " + dirRouteLink : "")
           + "\nPago: " + pago
-          + "\nNombre: " + nombre
+          + (nombre ? "\nNombre: " + nombre : "")
           + (tel ? "\nTeléfono: " + tel : "")
           + (notas ? "\nNotas: " + notas : "");
         var steps = mode==="recoger"
           ? ["Pedido recibido","En cocina","Listo para recoger","Entregado"]
           : ["Pedido recibido","En cocina","En camino","Entregado"];
         var html = '<div class="folio"><small style="font-weight:700">TU FOLIO</small><br /><b>'+folio+'</b></div>'
-          + '<p style="margin:0 0 4px"><strong>¡Pedido confirmado, '+nombre.split(" ")[0]+'!</strong></p>'
-          + '<p class="note" style="margin-top:0">Toca el botón para enviar tu pedido por WhatsApp y lo empezamos a preparar.</p>'
+          + '<p style="margin:0 0 4px"><strong>¡Pedido confirmado'+(nombre ? ", "+nombre.split(" ")[0] : "")+'!</strong></p>'
+          + '<p class="note" style="margin-top:0">Toca el botón para enviar tu pedido por WhatsApp. Ojo: enviarlo no es la confirmación — la tienda lo confirma en el mismo chat de WhatsApp'+(mode==="domicilio" && !dir && !dirLocLink ? " y ahí te pedirá tus datos de entrega" : "")+'.</p>'
           + '<div style="border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:8px 0;margin:10px 0">'
           + lines.map(function(l){ return '<div class="tot"><span>'+l.split(" — ")[0]+'</span><span>'+l.split(" — ")[1]+'</span></div>'; }).join("")
           + '<div class="tot grand"><span>Total</span><span>'+money(total)+'</span></div></div>'
