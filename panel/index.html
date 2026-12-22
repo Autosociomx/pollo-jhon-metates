@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" />
+<meta name="referrer" content="no-referrer" />
+<title>Panel de Pollo Jhon</title>
+<style>
+:root{--bg:#fff;--soft:#fff4e0;--ink:#211408;--ink2:#5d4a33;--line:#e6d2ae;--red:#c9201a;--yellow:#ffb800;--green:#1a7d46;--err:#8f130d;--errbg:#fdeceb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:110px}
+header{background:var(--ink);color:#fff;padding:14px 16px}header b{color:var(--yellow);font-size:1.15rem}header span{display:block;font-size:.9rem;opacity:.85}
+main{max-width:560px;margin:0 auto;padding:0 16px}
+h2{font-size:1.2rem;margin:28px 0 8px}h3{font-size:1rem;margin:18px 0 2px;color:var(--ink2)}
+p{margin:6px 0}.s{font-size:.92rem;color:var(--ink2)}
+button,input,textarea{font:inherit;color:inherit}
+input,textarea{width:100%;border:1.5px solid #a78d62;border-radius:10px;padding:11px 12px;background:#fff}
+label{display:block;font-weight:600;font-size:.95rem;margin:10px 0 4px}
+.b{min-height:50px;border-radius:12px;border:0;padding:12px 18px;font-weight:700;width:100%;cursor:pointer}
+.r{background:var(--red);color:#fff}.v{background:var(--green);color:#fff}.g{background:#fff;border:1.5px solid #a78d62}
+.b:disabled{opacity:.5}
+:focus-visible{outline:3px solid #1657c4;outline-offset:2px}
+.it{display:grid;grid-template-columns:1fr 104px 98px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.it.x .n{color:var(--ink2);text-decoration:line-through}.it.c{background:var(--soft);margin:0 -8px;padding:9px 8px}
+.pr{position:relative}.pr i{position:absolute;left:11px;top:11px;font-style:normal}.pr input{padding-left:25px}
+.t{min-height:48px;border-radius:10px;border:1.5px solid var(--green);background:#fff;color:var(--green);font-weight:700;cursor:pointer;padding:4px}
+.t[aria-pressed=false]{border-color:var(--err);color:var(--err)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m{border-radius:10px;padding:11px 13px;margin:10px 0;background:var(--errbg);color:var(--err);font-weight:600}.m.ok{background:#e7f5ec;color:#125a31}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}.bar div{max-width:528px;margin:auto}
+ul{list-style:none;padding:0;margin:0}li{padding:11px 0;border-bottom:1px solid var(--line)}
+li .g{width:auto;min-height:44px;padding:7px 14px;margin-top:6px}
+.de{color:var(--ink2);text-decoration:line-through}
+iframe{width:100%;height:470px;border:2px solid var(--ink);border-radius:14px;margin:8px 0}
+.pin{letter-spacing:.5em;text-align:center;font-size:1.5rem;font-weight:700}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:600}.ck input{width:24px;height:24px;flex:none;margin:2px 0}
+footer{font-size:.85rem;color:var(--ink2);border-top:1px solid var(--line);margin-top:34px;padding:12px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><b>Pollo Jhon · Suc. Metates</b><span id="sub">Panel de la dueña</span></header>
+<main id="app" aria-live="polite"><p style="margin-top:24px">Cargando…</p></main>
+<noscript>Este panel necesita JavaScript.</noscript>
+<script>
+/* Intérprete de cambios. No adivina: si algo es ambiguo, pregunta y no propone nada. */
+function interpretaCambios(texto){
+  var n = String(texto||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/(\d),(\d{3})\b/g,"$1$2").replace(/\$\s*/g," $");
+  var P = [
+    ["boneles",/\bhamburguesas?( de)? bonel+es+\b/],["clasica",/\b(hamburguesas? )?clasicas?\b/],["cheese",/\b(hamburguesas? )?(cheese|con queso)\b/],
+    ["super-jhon",/\b(la )?super( jhon| john| jon| yon)?\b/],["pollo-con-botas",/\b(pollo )?(con )?botas\b/],
+    ["alitas-24",/\balitas?( de)? 24( piezas?| pzas?| pz)?\b|\b24 (piezas? de )?alitas\b/],["alitas-16",/\balitas?( de)? 16( piezas?| pzas?| pz)?\b|\b16 (piezas? de )?alitas\b/],["alitas-8",/\balitas?( de)? 8( piezas?| pzas?| pz)?\b|\b8 (piezas? de )?alitas\b/],
+    ["boneless-250",/\bbonel+es+( de)? (250 ?(gramos|grs?|g)?|un cuarto|cuarto)\b/],["boneless-500",/\bbonel+es+( de)? (500 ?(gramos|grs?|g)?|medio kilo|medio)\b/],["boneless-1kg",/\bbonel+es+( de)? (1 ?(kilo|kg|k)|un kilo|kilo|1000 ?(gramos|grs?|g))\b/],
+    ["tiritas-12",/\b(jhon )?tiritas?( de)? 12( piezas?| pzas?| pz)?\b|\b12 tiritas\b/],["tiritas-8",/\b(jhon )?tiritas?( de)? 8( piezas?| pzas?| pz)?\b|\b8 tiritas\b/],["tiritas-4",/\b(jhon )?tiritas?( de)? 4( piezas?| pzas?| pz)?\b|\b4 tiritas\b/]
+  ];
+  var partes = n.split(/[\n;,]+|\s+y\s+(?=[a-z$])/).map(function(s){return s.trim();}).filter(Boolean);
+  if(!partes.length) return {pregunta:"Escriba el cambio. Por ejemplo: «clásica a 115»."};
+  var cambios = [];
+  for(var i=0;i<partes.length;i++){
+    var c = partes[i];
+    if(/\bpromo/.test(c)){
+      if(/\b(quit|apag|borr|elimin|sac|termin|cancel)/.test(c)){ cambios.push({tipo:"promo",valor:{activa:false}}); continue; }
+      return {pregunta:"Para poner una promoción se necesita el texto y las fechas de inicio y término. Llénelas en la sección «Promoción» de su panel."};
+    }
+    var hall = [];
+    P.forEach(function(p){ if(p[1].test(c)) hall.push(p); });
+    if(hall.length > 1) return {pregunta:"En «"+c+"» hay más de un platillo. Escriba uno por renglón."};
+    if(!hall.length){
+      if(/alitas/.test(c)) return {pregunta:"¿Cuáles alitas: 8, 16 o 24 piezas?"};
+      if(/tiritas/.test(c)) return {pregunta:"¿Cuáles tiritas: 4, 8 o 12 piezas?"};
+      if(/bonel/.test(c)) return {pregunta:"¿Cuál boneless: 250 g, 500 g, 1 kg o la hamburguesa Boneles?"};
+      return {pregunta:"No reconocí el platillo en «"+c+"». Escríbalo como aparece en el menú."};
+    }
+    var id = hall[0][0], resto = c.replace(hall[0][1]," ");
+    if(/\d[.]\d/.test(resto)) return {pregunta:"Los precios van en pesos enteros, sin centavos."};
+    var nums = resto.match(/\d+/g) || [];
+    if(!nums.length){
+      if(/\bagotad|\bno (hay|disponible|tenemos|tengo)|\bse (nos )?(acab|termin)|\bapag|\bquit/.test(resto)) { cambios.push({tipo:"disponible",item:id,valor:false}); continue; }
+      if(/\bya (hay|tenemos|tengo)|\bprend|\benciend|\bactiv|\bvolvi|\bdisponible/.test(resto)) { cambios.push({tipo:"disponible",item:id,valor:true}); continue; }
+      return {pregunta:"¿Qué cambio hago en «"+c+"»? Escriba el precio nuevo, «agotado» o «ya hay»."};
+    }
+    if(nums.length > 1) return {pregunta:"En «"+c+"» hay más de un número. ¿Cuál es el precio final?"};
+    if(/\b(mas|menos)\b/.test(resto) || (/\b(sub|baj|aument)/.test(resto) && !/\b(a|en)\s+\$?\d/.test(resto)) || /%|por ciento/.test(resto)) return {pregunta:"Escriba el precio final, no cuánto sube o baja. Por ejemplo: «clásica a 115»."};
+    if(/\bno\b|agotad|\bquit|\bapag/.test(resto)) return {pregunta:"No me quedó claro «"+c+"». Escriba solo el precio nuevo o solo «agotado»."};
+    cambios.push({tipo:"precio",item:id,valor:parseInt(nums[0],10)});
+  }
+  return {cambios:cambios};
+}
+
+(function(){
+var URLB="https://rhygotpthjueaddicbzh.supabase.co/rest/v1/rpc/",KEY="sb_publishable_caE5gQ_g_fQJFwZHbQDNEA__y95-oPG";
+var app=document.getElementById("app"),sub=document.getElementById("sub"),D=null,ed={},inicio=null,textoOrig=null,aviso="";
+var CATS=["Hamburguesas","Alitas","Boneless","Jhon Tiritas"];
+var ORDEN=["clasica","cheese","boneles","super-jhon","pollo-con-botas","alitas-8","alitas-16","alitas-24","boneless-250","boneless-500","boneless-1kg","tiritas-4","tiritas-8","tiritas-12"];
+var PIE='<footer>Para: la dueña de Pollo Jhon Suc. Metates. Entrega: Conecta X.<br>Qué sigue: haga su cambio, revise cómo queda y publíquelo con su NIP.<br>El horario y el WhatsApp del negocio no se cambian aquí; pídalo a autosociomx@gmail.com.</footer>';
+function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+function $(i){return document.getElementById(i)}
+function guardado(v){try{if(v)localStorage.setItem("pj-panel",v);return localStorage.getItem("pj-panel")}catch(x){return v||null}}
+var token=null;
+function rpc(n,a){
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},12000);
+  return fetch(URLB+n,{method:"POST",cache:"no-store",headers:{"content-type":"application/json",apikey:KEY},body:JSON.stringify(a),signal:c.signal})
+  .then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()})
+  .catch(function(){return{ok:false,red:true,error:"No hay conexión con la base. No se cambió nada; intente otra vez en un momento."}})
+}
+function fecha(i){if(!i)return"";var p=i.split("-");return parseInt(p[2],10)+" "+["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][p[1]-1]+" "+p[0]}
+function val(t,v){return t==="precio"?"$"+v:t==="disponible"?(v?"Disponible":"Agotado"):v.activa?"«"+v.texto+"», del "+fecha(v.inicio)+" al "+fecha(v.fin):"Sin promoción"}
+function msg(t,ok){return t?'<div class="m'+(ok?" ok":"")+'" role="alert">'+e(t)+"</div>":""}
+function fallo(t,re){app.innerHTML=msg(t)+(re?'<button class="b g" id="re">Intentar otra vez</button>':'<p>Pida su enlace a Conecta X: autosociomx@gmail.com</p>')+PIE;if(re)$("re").onclick=ruta}
+
+function ruta(){
+  var h=location.hash.slice(1),v=(h.match(/^v=([a-f0-9]{48})$/)||[])[1];
+  window.scrollTo(0,0);
+  if(v)return vista(v);
+  if(/^[a-f0-9]{48}$/.test(h)){if(h!==token)D=null;token=guardado(h)&&h||h}
+  else token=token||guardado();
+  if(!token)return fallo("Abra el panel con su enlace personal.");
+  entrar();
+}
+function entrar(){
+  sub.textContent="Panel de la dueña";
+  rpc("panel_entrar",{p_token:token}).then(function(r){
+    if(!r.ok)return fallo(r.error,r.red);
+    D=r;sub.textContent="Panel de "+r.nombre;
+    if(!r.tiene_pin)return nip();
+    panel();
+  })
+}
+function nip(){
+  app.innerHTML='<h2>Elija su NIP</h2><p>Son 4 números. Se los pediremos cada vez que publique un cambio, para que nadie más pueda hacerlo. No lo comparta con nadie, tampoco con Conecta X.</p><form id="f"><label for="p">NIP nuevo</label><input id="p" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" required><label for="q">Repita el NIP</label><input id="q" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" required><div id="ms"></div><p><button class="b r">Guardar mi NIP</button></p></form>'+PIE;
+  $("f").onsubmit=function(x){x.preventDefault();
+    if(!/^\d{4}$/.test($("p").value))return $("ms").innerHTML=msg("El NIP lleva 4 números.");
+    if($("p").value!==$("q").value)return $("ms").innerHTML=msg("Los dos NIP no son iguales.");
+    rpc("panel_poner_pin",{p_token:token,p_pin:$("p").value}).then(function(r){if(!r.ok)return $("ms").innerHTML=msg(r.error);aviso="Su NIP quedó guardado.";entrar()})}
+}
+function porId(i){return D.menu.filter(function(m){return m.id===i})[0]}
+function toca(){if(!inicio)inicio=Date.now()}
+function cambios(){
+  var r=[];
+  ORDEN.forEach(function(i){var m=porId(i),x=ed[i];if(!m||!x)return;
+    if(x.price!=null&&x.price!==String(m.price))r.push({tipo:"precio",item:i,valor:/^\d{1,5}$/.test(x.price)?parseInt(x.price,10):x.price});
+    if(x.active!=null&&x.active!==m.active)r.push({tipo:"disponible",item:i,valor:x.active})});
+  return r}
+function barra(){var n=cambios().length;$("bar").hidden=!n;$("go").textContent="Ver cómo va a quedar ("+n+(n===1?" cambio)":" cambios)");
+  ORDEN.forEach(function(i){var f=$("r-"+i);if(!f)return;var c=cambios().some(function(q){return q.item===i});f.classList.toggle("c",c)})}
+function proponer(cs,btn){
+  if(btn)btn.disabled=true;
+  rpc("panel_proponer",{p_token:token,p_cambios:cs,p_texto:textoOrig,p_segundos:inicio?Math.round((Date.now()-inicio)/1000):null}).then(function(r){
+    if(btn)btn.disabled=false;
+    if(!r.ok){$("ms").innerHTML=msg(r.error);$("ms").scrollIntoView({block:"center"});return}
+    ed={};inicio=null;textoOrig=null;location.hash="v="+r.vista})}
+function panel(){
+  var p=D.promo,venc=p.activa&&p.fin<D.hoy,h='<div id="ms">'+msg(aviso,true)+"</div>";aviso="";
+  h+='<h2>Escriba o dicte su cambio</h2><p class="s">Por ejemplo: «clásica a 115», «se acabaron las tiritas de 8» o «quita la promo». Para dictar, use el micrófono de su teclado.</p><form id="fd"><label for="tx">Su cambio</label><textarea id="tx" rows="2"></textarea><p><button class="b r">Ver cómo va a quedar</button></p></form>';
+  h+='<h2>Menú</h2><p class="s">Cambie el precio, o toque «Disponible» para marcarlo como agotado. Un platillo agotado deja de aparecer en su página hasta que usted lo vuelva a encender.</p>';
+  CATS.forEach(function(c){h+="<h3>"+c+"</h3>";ORDEN.forEach(function(i){var m=porId(i);if(!m||m.category!==c)return;
+    h+='<div class="it'+(m.active?"":" x")+'" id="r-'+i+'"><span class="n">'+e(m.name)+'</span><span class="pr"><i>$</i><input inputmode="numeric" maxlength="4" data-p="'+i+'" value="'+m.price+'" aria-label="Precio de '+e(m.name)+'"></span><button type="button" class="t" data-a="'+i+'" aria-pressed="'+m.active+'" aria-label="'+e(m.name)+'">'+(m.active?"Disponible":"Agotado")+"</button></div>"})});
+  h+="<h2>Promoción</h2>";
+  if(p.activa)h+='<p><b>'+e(p.texto)+"</b><br>Del "+fecha(p.inicio)+" al "+fecha(p.fin)+".</p>"+(venc?'<p class="m">Ya venció: los clientes no la ven. Quítela para dejarla cerrada.</p>':p.inicio>D.hoy?'<p class="s">Se mostrará sola a partir de su fecha de inicio.</p>':'<p class="s">Los clientes la ven ahora. Se quita sola al terminar su fecha.</p>')+'<button class="b g" id="qp">Quitar la promoción</button>';
+  else h+="<p>No hay promoción activa.</p>";
+  h+='<form id="fp"><label for="pt">'+(p.activa?"Reemplazarla por otra":"Poner una promoción")+'</label><textarea id="pt" rows="2" maxlength="120"></textarea><div class="f"><div><label for="pi">Empieza</label><input type="date" id="pi" value="'+D.hoy+'" required></div><div><label for="pf">Termina</label><input type="date" id="pf" min="'+D.hoy+'" required></div></div><p class="s">La promoción es un letrero en su página. No cambia los precios ni el total del pedido.</p><button class="b g">Ver cómo va a quedar</button></form>';
+  h+="<h2>Cambios hechos</h2>"+(D.registro.length?"<ul>"+D.registro.map(function(r){
+    return"<li><b>"+e(r.nombre)+'</b><br><span class="de">'+e(val(r.tipo,r.anterior))+"</span> → "+e(val(r.tipo,r.nuevo))+'<br><span class="s">'+e(r.quien)+" · "+new Date(r.cuando).toLocaleString("es-MX",{timeZone:"America/Mazatlan",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+(r.canal==="whatsapp"?" · por WhatsApp":"")+(r.revierte_a?" · deshizo un cambio":"")+"</span>"+(r.revertido?'<br><span class="s">Ya se deshizo.</span>':'<br><button class="b g" data-u="'+r.id+'">Deshacer</button>')+"</li>"}).join("")+"</ul>":"<p>Todavía no hay cambios.</p>");
+  h+='<p style="margin-top:20px"><a href="../" target="_blank" rel="noopener">Ver mi página como la ven los clientes</a></p>'+PIE+'<div class="bar" id="bar" hidden><div><button class="b r" id="go"></button></div></div>';
+  app.innerHTML=h;
+  $("tx").oninput=$("pt").oninput=toca;
+  $("fd").onsubmit=function(x){x.preventDefault();var r=interpretaCambios($("tx").value);if(r.pregunta){$("ms").innerHTML=msg(r.pregunta);$("ms").scrollIntoView({block:"center"});return}textoOrig=$("tx").value;proponer(r.cambios,x.submitter)};
+  app.querySelectorAll("[data-p]").forEach(function(i){i.oninput=function(){toca();(ed[i.dataset.p]=ed[i.dataset.p]||{}).price=i.value.trim();barra()}});
+  app.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){toca();var k=b.dataset.a,n=b.getAttribute("aria-pressed")!=="true";(ed[k]=ed[k]||{}).active=n;b.setAttribute("aria-pressed",n);b.textContent=n?"Disponible":"Agotado";$("r-"+k).classList.toggle("x",!n);barra()}});
+  $("go").onclick=function(){proponer(cambios(),this)};
+  if($("qp"))$("qp").onclick=function(){toca();proponer([{tipo:"promo",valor:{activa:false}}],this)};
+  $("fp").onsubmit=function(x){x.preventDefault();proponer([{tipo:"promo",valor:{activa:true,texto:$("pt").value,inicio:$("pi").value,fin:$("pf").value}}],x.submitter)};
+  app.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){b.disabled=true;rpc("panel_proponer_reversa",{p_token:token,p_registro:+b.dataset.u}).then(function(r){b.disabled=false;if(!r.ok){$("ms").innerHTML=msg(r.error);$("ms").scrollIntoView({block:"center"});return}location.hash="v="+r.vista})}});
+}
+function volver(t){aviso=t;var k=token||guardado();if(k){token=k;location.hash=k}else app.innerHTML=msg(t,true)+'<p><a href="../">Ver mi página</a></p>'+PIE}
+function vista(v){
+  sub.textContent="Vista previa";app.innerHTML='<p style="margin-top:24px">Cargando…</p>';
+  rpc("vista_ver",{p_vista:v}).then(function(r){
+    if(!r.ok)return fallo(r.error,r.red);
+    if(r.estado!=="pendiente"){app.innerHTML=msg({publicada:"Este cambio ya está publicado.",cancelada:"Este cambio se canceló. No se publicó nada.",vencida:"Esta vista previa venció. No se publicó nada."}[r.estado],r.estado==="publicada")+'<button class="b g" id="vo">Volver al panel</button>'+PIE;$("vo").onclick=function(){volver("")};return}
+    var av=r.cambios.filter(function(c){return c.aviso});
+    app.innerHTML="<h2>Así va a quedar</h2>"+(r.texto?'<p class="s">Usted pidió: «'+e(r.texto)+"»</p>":"")+"<ul>"+r.cambios.map(function(c){return"<li><b>"+e(c.nombre)+'</b><br><span class="de">'+e(val(c.tipo,c.anterior))+"</span> → <b>"+e(val(c.tipo,c.nuevo))+"</b></li>"}).join("")+'</ul><iframe title="Su página con el cambio" src="../#vista='+v+'"></iframe><p class="s">Todavía no está publicado. Los clientes siguen viendo la página de antes.</p>'+
+      (av.length?'<div class="m">'+av.map(function(c){return e(c.nombre+": "+c.aviso)}).join("<br>")+'</div><label class="ck"><input type="checkbox" id="ck">Ya lo revisé y es correcto</label>':"")+
+      (r.tiene_pin?'<form id="f"><label for="p">Su NIP</label><input id="p" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required><div id="ms"></div><p><button class="b v">Sí, publicar</button></p></form>':msg("Antes de publicar, abra su panel y elija su NIP."))+
+      '<button class="b g" id="no">No, cancelar</button>'+PIE;
+    $("no").onclick=function(){rpc("vista_cancelar",{p_vista:v}).then(function(x){if(x.red)return alert(x.error);volver("Se canceló. No se publicó nada.")})};
+    if($("f"))$("f").onsubmit=function(x){x.preventDefault();var b=x.submitter||$("f").querySelector("button");
+      if($("ck")&&!$("ck").checked)return $("ms").innerHTML=msg("Marque la casilla del aviso antes de publicar.");
+      b.disabled=true;rpc("vista_publicar",{p_vista:v,p_pin:$("p").value,p_acepta_aviso:!!($("ck")&&$("ck").checked)}).then(function(y){
+        b.disabled=false;$("p").value="";
+        if(y.red)return $("ms").innerHTML=msg("Se perdió la conexión y no sabemos si se publicó. Vuelva al panel y revise «Cambios hechos».");
+        if(!y.ok)return $("ms").innerHTML=msg(y.error);volver("Listo, ya está publicado en su página.")})};
+  })
+}
+window.addEventListener("hashchange",ruta);ruta();
+})();
+</script>
+</body>
+</html>

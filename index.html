@@ -409,7 +409,7 @@
       </div>
     </header>
 
-    <div class="extbar"><div class="wrap extbar-in"><span>¿Abriste esta página dentro de WhatsApp y algo no carga bien?</span><a class="extbtn" href="https://muse.ai/s/pollo-jhon-tepic-xzi76xrltjxvxjxv/huJ8jiVox3jaJJkae_dq3uFAare92gEYwg1TxnK2vLE" target="_blank" rel="noopener">Abrir en tu navegador ↗</a></div></div>
+    <div class="extbar"><div class="wrap extbar-in"><span>¿Abriste esta página dentro de WhatsApp y algo no carga bien?</span><a class="extbtn" href="https://autosociomx.github.io/pollo-jhon-metates/" target="_blank" rel="noopener">Abrir en tu navegador ↗</a></div></div>
 
     <main class="wrap">
       <section class="hero" aria-labelledby="pageTitle">
@@ -421,7 +421,8 @@
             <div class="hero-info">
               <span class="badge">SUC. METATES · CAMINO A LOS METATES 112, TEPIC</span>
               <h1 id="pageTitle">Pollo Jhon <em>Suc. Metates</em></h1>
-              <p class="lead">Hamburguesas desde $110, alitas, boneless y Jhon Tiritas — en Camino a los Metates, Tepic.</p>
+              <p class="hero-promo" id="heroPromo" style="display:none"></p>
+              <p class="lead"><span data-desde>Hamburguesas desde $110</span>, alitas, boneless y Jhon Tiritas — en Camino a los Metates, Tepic.</p>
               
             </div>
           </div>
@@ -436,7 +437,7 @@
           </div>
         </div>
         <div class="strip">
-          <div><b>Suc. Metates</b>Camino a los Metates 112, Tepic. Hamburguesas desde $110.</div>
+          <div><b>Suc. Metates</b>Camino a los Metates 112, Tepic. <span data-desde>Hamburguesas desde $110</span>.</div>
           <div><b>Pide aquí en nuestra página web</b>Arma tu pedido y confírmalo aquí mismo.</div>
           <div><b>Salsas de la casa</b>Búfalo · Mango Habanero · Barbiquiu — para alitas, boneless y tiritas.</div>
         </div>
@@ -812,6 +813,7 @@
 
       var trackTimer = null;
       function confirmOrder(){
+        if(VISTA){ alert("Esto es una vista previa: aquí no se hacen pedidos."); return; }
         var nombre = document.getElementById("fNombre").value.trim();
         var tel = document.getElementById("fTel").value.trim();
         var pago = document.getElementById("fPago").value;
@@ -963,13 +965,13 @@
         if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitBars);
       })();
 
-      /* ---------- Conexión con el panel de la dueña ----------
-         Al abrir, la página pide al panel sus datos publicados (acción
-         pública getPublicMenu, sin PIN): precios vigentes, platos apagados
-         y la promoción activa. Si el panel no responde o manda algo que no
-         se reconoce, la página se queda con el menú local de arriba, que
-         trae los mismos precios reales como respaldo. */
-      var PANEL_ID_MAP = {
+      /* ---------- Fuente canónica única: Supabase (Sinapsis, Fase 1) ----------
+         La página muestra de inmediato el último dato conocido y enseguida
+         pide lo publicado. Si la base no responde, se queda con la última
+         copia buena de este teléfono o, si no hay, con el menú local. */
+      var SB_URL = "https://rhygotpthjueaddicbzh.supabase.co";
+      var SB_KEY = "sb_publishable_caE5gQ_g_fQJFwZHbQDNEA__y95-oPG";
+      var ID_MAP = {
         "clasica":"hb-clasica", "cheese":"hb-cheese", "boneles":"hb-boneles",
         "super-jhon":"hb-super", "pollo-con-botas":"hb-botas",
         "alitas-8":"al8", "alitas-16":"al16", "alitas-24":"al24",
@@ -977,96 +979,137 @@
         "tiritas-4":"jt4", "tiritas-8":"jt8", "tiritas-12":"jt12"
       };
       var MESES_CORTOS = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-      function fmtFechaPanel(iso){
+      function fmtFecha(iso){
         var p = String(iso || "").split("-");
-        if(p.length !== 3) return "";
-        var d = parseInt(p[2], 10), m = parseInt(p[1], 10);
-        if(!d || m < 1 || m > 12) return "";
-        return d + " " + MESES_CORTOS[m - 1];
+        return p.length === 3 ? parseInt(p[2], 10) + " " + MESES_CORTOS[parseInt(p[1], 10) - 1] : "";
       }
-      function applyPanelData(data){
-        if(!data || !data.menu || !data.menu.length) return false;
-        var seen = {}, matched = 0;
-        data.menu.forEach(function(m){
-          var lid = PANEL_ID_MAP[m.id];
-          if(lid && byId[lid] && typeof m.price === "number" && m.price > 0){
-            byId[lid].price = m.price;
-            seen[lid] = true;
-            matched++;
-          }
-        });
-        /* Si casi ningún plato coincide, la respuesta no es el menú de
-           Metates: se ignora entera y queda el menú local. */
-        if(matched < 10) return false;
-        /* Un plato conocido que el panel ya no publica es un plato que la
-           dueña apagó: sale del menú y del pedido en curso. */
-        Object.keys(PANEL_ID_MAP).forEach(function(pid){
-          var lid = PANEL_ID_MAP[pid];
-          if(!seen[lid] && byId[lid]){
-            byId[lid].hidden = true;
-            if(cart[lid]) delete cart[lid];
-          }
-        });
-        if(data.business && data.business.whatsapp){
-          var digits = String(data.business.whatsapp).replace(/\D/g, "");
-          if(digits.length === 10) WA = "52" + digits;
-          else if(digits.length === 12 && digits.indexOf("52") === 0) WA = digits;
+      function hoyTepic(){
+        try{ return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mazatlan",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
+        catch(e){ return ""; }
+      }
+      function datosValidos(d){
+        if(!d || !Array.isArray(d.menu)) return false;
+        var ok = 0;
+        for(var i = 0; i < d.menu.length; i++){
+          var m = d.menu[i];
+          if(!ID_MAP[m.id]) continue;
+          if(typeof m.price !== "number" || m.price < 10 || m.price > 2000 || typeof m.active !== "boolean") return false;
+          ok++;
         }
-        if(data.promotions && data.promotions.length){
-          var promo = data.promotions[0];
-          var chip = document.getElementById("heroPromo");
-          if(chip && promo.title){
-            var rango = "";
-            if(promo.startDate && promo.endDate){
-              rango = " · " + fmtFechaPanel(promo.startDate) + " – " + fmtFechaPanel(promo.endDate);
-            }
-            chip.textContent = "🍗 " + promo.title + rango;
-          }
-        }
+        /* Se cuentan también los apagados: apagar varios platillos es válido. */
+        return ok === Object.keys(ID_MAP).length;
+      }
+      var ultimoAplicado = "";
+      function aplicarDatos(d){
+        if(!datosValidos(d)) return false;
+        var firma = JSON.stringify([d.menu, d.promotions, d.business, hoyTepic()]);
+        if(firma === ultimoAplicado) return true;
+        ultimoAplicado = firma;
+        var pedidoCambio = false;
+        d.menu.forEach(function(m){
+          var it = byId[ID_MAP[m.id]];
+          if(!it) return;
+          if(cart[it.id] && (it.price !== m.price || !m.active)) pedidoCambio = true;
+          it.price = m.price;
+          it.hidden = !m.active;
+          if(!m.active) delete cart[it.id];
+        });
+        var digits = String((d.business && d.business.whatsapp) || "").replace(/\D/g, "");
+        if(digits.length === 10) WA = "52" + digits;
+        var promo = (d.promotions || [])[0], hoy = hoyTepic();
+        var chip = document.getElementById("heroPromo");
+        var vigente = promo && promo.title && (!hoy || (promo.startDate <= hoy && hoy <= promo.endDate));
+        chip.textContent = vigente ? promo.title + " · Del " + fmtFecha(promo.startDate) + " al " + fmtFecha(promo.endDate) : "";
+        chip.style.display = vigente ? "" : "none";
+        /* «Hamburguesas desde $…» y los datos para buscadores salen del mismo precio. */
+        var hb = MENU[0].items.filter(function(it){ return !it.hidden; }).map(function(it){ return it.price; });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-desde]"), function(s){
+          s.textContent = hb.length ? "Hamburguesas desde " + money(Math.min.apply(null, hb)) : "Hamburguesas";
+        });
+        try{
+          var ld = document.querySelector('script[type="application/ld+json"]'), j = JSON.parse(ld.textContent), porNombre = {};
+          MENU.forEach(function(c){ c.items.forEach(function(it){ porNombre[it.name] = it; }); });
+          j.hasMenu.hasMenuSection.forEach(function(s){ s.hasMenuItem.forEach(function(mi){
+            var it = porNombre[mi.name];
+            if(it && mi.offers){ mi.offers.price = String(it.price); mi.offers.availability = "https://schema.org/" + (it.hidden ? "OutOfStock" : "InStock"); }
+          }); });
+          ld.textContent = JSON.stringify(j);
+        }catch(e){}
+        /* Lo que el cliente ya escribió en el pedido no se pierde al actualizar. */
+        var escrito = {};
+        ["fNombre","fTel","fDir","fPago","fNotas"].forEach(function(id){
+          var el = document.getElementById(id);
+          if(el) escrito[id] = [el.value, el.getAttribute("data-lat"), el.getAttribute("data-lon")];
+        });
         renderMenu(); renderCart();
+        Object.keys(escrito).forEach(function(id){
+          var el = document.getElementById(id);
+          if(!el) return;
+          el.value = escrito[id][0];
+          if(escrito[id][1]){ el.setAttribute("data-lat", escrito[id][1]); el.setAttribute("data-lon", escrito[id][2]); }
+        });
+        if(pedidoCambio){
+          var av = document.getElementById("formErr");
+          if(av){ av.textContent = "El negocio acaba de actualizar su menú. Revisa tu total antes de confirmar."; av.style.display = "block"; }
+        }
         return true;
       }
-      function fetchPanelMenu(url){
+      function rpc(nombre, args){
         var ctrl = ("AbortController" in window) ? new AbortController() : null;
-        var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 7000) : null;
-        return fetch(url, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ action: "getPublicMenu", args: {}, actionCallId: "pj-" + Date.now() + "-" + Math.floor(Math.random() * 1000000) }),
-          signal: ctrl ? ctrl.signal : undefined
+        var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 7000) : null;
+        return fetch(SB_URL + "/rest/v1/rpc/" + nombre, {
+          method: "POST", cache: "no-store",
+          headers: { "content-type": "application/json", "apikey": SB_KEY },
+          body: JSON.stringify(args || {}), signal: ctrl ? ctrl.signal : undefined
         }).then(function(res){
           if(timer) clearTimeout(timer);
-          if(!res.ok) throw new Error("panel " + res.status);
+          if(!res.ok) throw new Error("base " + res.status);
           return res.json();
-        }).then(function(body){
-          return (body && body.data) || body;
         });
       }
-      function loadPanelData(){
+      var ultimaCarga = 0;
+      function cargarPublicado(){
         if(!("fetch" in window)) return;
-        var endpoints = [];
-        try{
-          var marker = "/spaces/v2/";
-          var idx = location.pathname.indexOf(marker);
-          if(idx > -1) endpoints.push(location.origin + location.pathname.slice(0, idx) + marker + "panel-pollo-jhon/actions");
-          var abs = location.origin + "/spaces/v2/panel-pollo-jhon/actions";
-          if(endpoints.indexOf(abs) === -1) endpoints.push(abs);
-        }catch(e){
-          endpoints = ["/spaces/v2/panel-pollo-jhon/actions"];
-        }
-        var i = 0;
-        function next(){
-          if(i >= endpoints.length) return;
-          var url = endpoints[i++];
-          fetchPanelMenu(url).then(function(data){
-            if(!applyPanelData(data)) next();
-          }, next);
-        }
-        next();
+        ultimaCarga = Date.now();
+        rpc("menu_publico").then(function(d){
+          if(aplicarDatos(d)){ try{ localStorage.setItem("pj-menu", JSON.stringify(d)); }catch(e){} }
+        }).catch(function(){});
+      }
+      /* Vista previa de la dueña: la misma página con el cambio puesto, sin poder pedir. */
+      var VISTA = (location.hash.match(/^#vista=([a-f0-9]{48})$/) || [])[1];
+      function cargarVista(){
+        var b = document.createElement("div");
+        b.setAttribute("role", "status");
+        b.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:999;background:#211408;color:#ffb800;font-weight:800;text-align:center;padding:7px 10px;font-size:.85rem";
+        b.textContent = "Cargando la vista previa…";
+        document.body.appendChild(b);
+        rpc("vista_ver", { p_vista: VISTA }).then(function(v){
+          if(!v.ok || !aplicarDatos(v.datos)) throw new Error("vista");
+          b.textContent = v.estado === "publicada" ? "ESTE CAMBIO YA ESTÁ PUBLICADO" : "VISTA PREVIA · todavía no está publicado";
+          var primero = null;
+          v.cambios.forEach(function(c){
+            var el = c.tipo === "promo" ? document.getElementById("heroPromo") : menuRoot.querySelector('[data-qty="' + ID_MAP[c.item] + '"]');
+            if(el && c.tipo !== "promo") el = el.closest(".card");
+            /* Un platillo agotado ya no aparece: se muestra su categoría sin él. */
+            if(!el) MENU.forEach(function(g){ if(!primero && g.items.some(function(it){ return it.id === ID_MAP[c.item]; })) primero = document.getElementById("cat-" + catSlug(g.cat)); });
+            if(el && el.offsetParent){ el.style.outline = "4px solid #1d8a4e"; el.style.outlineOffset = "2px"; primero = primero || el; }
+          });
+          [".extbar",".mbar"].forEach(function(q){ var x = document.querySelector(q); if(x) x.style.display = "none"; });
+          document.documentElement.style.scrollBehavior = "auto";
+          [document.getElementsByTagName("header")[0], document.querySelector(".menu-tools")].forEach(function(x){ if(x) x.style.position = "static"; });
+          function ir(){ if(primero) window.scrollTo(0, primero.getBoundingClientRect().top + window.pageYOffset - 60); }
+          ir(); setTimeout(ir, 300); setTimeout(ir, 900);
+        }).catch(function(){ b.textContent = "No se pudo cargar la vista previa. Lo que ve aquí es el menú actual."; });
       }
 
       renderCats(); renderMenu(); renderCart();
-      loadPanelData();
+      if(VISTA){ cargarVista(); }
+      else {
+        try{ aplicarDatos(JSON.parse(localStorage.getItem("pj-menu"))); }catch(e){}
+        cargarPublicado();
+        document.addEventListener("visibilitychange", function(){ if(!document.hidden && Date.now() - ultimaCarga > 30000) cargarPublicado(); });
+        setInterval(function(){ if(!document.hidden) cargarPublicado(); }, 120000);
+      }
     </script>
   </body>
 </html>
